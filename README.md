@@ -111,6 +111,10 @@ Et trois règles :
   outils ne comptent pas. Une étape trop longue ne se coupe pas : son contenu passe dans la boîte.
 - **L'intro finit par la règle de la liste** : « Coche chaque consigne au fur et à mesure : quand
   tout est coché, montre ton jeu à l'encadrant. Il te donne le code de validation. »
+- **Des codes de validation en mots** : un mot français de 5 lettres au plus, sans accent ni
+  chiffre, lié à ce que l'étape construit (`envol` pour l'étape où le personnage décolle), un par
+  étape, choisi dans `checkpoint_codes.yaml` et chiffré avant d'être commité. L'encadrant le dit
+  à voix haute, l'élève le tape sans se tromper.
 
 `workshop-subject/check_format.py` vérifie tout cela (il lui faut
 [workshop-content-tools](https://github.com/kevin-cazal/workshop-content-tools)) :
