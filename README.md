@@ -80,6 +80,10 @@ relectures de l'équipe :
 - **Un mot de précision quand il aide** : « 10 en y (en hauteur) ».
 - **Une courte histoire en tête d'étape** est bienvenue, en prose, sans titre, et elle nomme tôt
   la notion de l'étape (« répéter des actions en boucle »).
+- **Jamais d'étape pour recueillir un avis** : une étape « Donne ton avis » compte dans la
+  progression, bloque la suite et fausse les statistiques. Le feedback passe par les mécanismes de
+  la plateforme (l'avis proposé après chaque étape, l'étape de clôture, le rapport des encadrants)
+  ou ceux de Jump.
 
 ## La forme d'une étape
 
