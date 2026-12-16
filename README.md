@@ -18,6 +18,7 @@ participant est suivie. Un atelier, c'est donc deux choses :
 |---|---|
 | [`workshop-subject/PROMPT.md`](workshop-subject/PROMPT.md) | Porter le **sujet** : un atelier en Markdown, PDF, DOCX ou page web devient un dépôt de sujet, vérifié par le linter de la plateforme. |
 | [`workshop-app/PROMPT.md`](workshop-app/PROMPT.md) | Porter ou créer l'**application** : une application web existante (sources ou simple fichier construit), ou une nouvelle, branchée sur la plateforme et capable, si elle le peut, de valider elle-même les étapes. |
+| [`workshop-subject/check_format.py`](workshop-subject/check_format.py) | Le **contrôle de la forme d'une étape** : longueur du texte, cases à cocher, pas d'indice, un visuel par étape (voir plus bas). |
 | [`skills/workshop-capture/`](skills/workshop-capture/) | Le **skill de capture** pour Claude Code : captures d'écran et GIF d'une application en marche, cadres et flèches posés par sélecteur, et animations manim (style 3Blue1Brown) rendues en WebP et en vidéo à chapitres. C'est ce que le prompt du sujet utilise pour illustrer chaque étape. |
 
 Ce sont des prompts à donner à un assistant IA de code, Claude Code par exemple. Ils sont en
@@ -79,6 +80,49 @@ relectures de l'équipe :
 - **Un mot de précision quand il aide** : « 10 en y (en hauteur) ».
 - **Une courte histoire en tête d'étape** est bienvenue, en prose, sans titre, et elle nomme tôt
   la notion de l'étape (« répéter des actions en boucle »).
+
+## La forme d'une étape
+
+Utiliser ce kit pour créer de nouveaux sujets a fait apparaître trois besoins :
+
+- **voir qu'on avance** : une liste à cocher dans chaque étape, côté participant, pour qu'il
+  sente sa progression et ne reste pas bloqué en attendant le retour de l'encadrant ;
+- **aller à l'objectif** : des explications plus courtes, sans texte qui ne sera jamais lu ;
+- **un seul endroit pour l'aide** : les indices et la boîte à outils servaient presque à la même
+  chose. Les indices disparaissent, et la boîte à outils devient une pièce indispensable de
+  chaque étape.
+
+Chaque étape a donc la même forme, et rien d'autre ne s'affiche tant que l'élève ne déplie rien :
+
+1. **Un visuel** : le résultat attendu, ou un schéma de l'idée.
+2. **Une ou deux phrases** qui nomment la notion de l'étape, en gras.
+3. **« À toi de jouer »** : une liste à cocher, une case par chose à faire ou à voir. Chaque case
+   décrit ce que l'élève voit à l'écran : « La balle tombe de plus en plus vite et sort par le
+   bas ». Quand tout est coché, la plateforme affiche « Prêt à valider l'étape ».
+4. **La boîte à outils** : tout ce qu'il faut savoir pour l'étape, un outil par bloc, avec un
+   exemple neutre. La plateforme n'affiche que leurs noms dans l'étape, et les regroupe sur une
+   page « Boîte à outils ».
+
+Et trois règles :
+
+- **Pas d'indice.** Ce qu'un indice apprenait devient un outil de la boîte, ou une note sous un
+  outil. Un indice qui donnait seulement le coup suivant de la solution disparaît.
+- **50 mots visibles au plus par étape**, 120 pour l'intro. Le code, les titres et la boîte à
+  outils ne comptent pas. Une étape trop longue ne se coupe pas : son contenu passe dans la boîte.
+- **L'intro finit par la règle de la liste** : « Coche chaque consigne au fur et à mesure : quand
+  tout est coché, montre ton jeu à l'encadrant. Il te donne le code de validation. »
+
+`workshop-subject/check_format.py` vérifie tout cela (il lui faut
+[workshop-content-tools](https://github.com/kevin-cazal/workshop-content-tools)) :
+
+```sh
+python3 workshop-subject/check_format.py <sujet> --tools <workshop-content-tools>
+```
+
+Les cases à cocher s'affichent avec les listes à cocher de la plateforme
+(`checklist.py` dans [ctfd-workshop-platform](https://github.com/EpitechAcademy/ctfd-workshop-platform),
+décrites dans son `DESIGN.md`). Sans elles, le sujet reste lisible : les cases apparaissent comme
+du texte `[ ]`.
 
 Le guide de style complet (outils, public) est dans
 [ContributionGuide](https://github.com/Manta-Epitech-Academy/ContributionGuide).
