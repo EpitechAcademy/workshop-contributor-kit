@@ -10,9 +10,13 @@ Errors (exit 1):
   - a part opening (text between a part's title and its first step) shows more than --max words;
   - a step has a hint: the format has none, the toolbox replaces them;
   - a step to do has no `<!-- ws:doit -->` section, or no `- [ ]` line in it;
-  - a step has no visual (except the ids given with --no-visual: paper work, pair work, a stage).
+  - a step has no visual (except the ids given with --no-visual: paper work, pair work, a stage);
+  - with checkpoint_codes.yaml (decrypted): a code that is not a word of 1 to 5 letters a-z, a code
+    used twice, or a `checkpoint` step with no code.
 Warnings:
-  - a step to do has no toolbox.
+  - a step to do has no toolbox;
+  - a code that starts a word of its own step (a student reading the step would guess it);
+  - no checkpoint_codes.yaml (the platform will generate hexadecimal codes), or only its .gpg.
 
 A step validated by its quiz only (`validation: quiz` and no `ws:doit`) is a reading step: it needs
 no do-it section and no toolbox.
@@ -33,6 +37,7 @@ from pathlib import Path
 
 WORD = re.compile(r"[0-9A-Za-zÀ-ÿœŒ'’-]+")
 DOIT = "<!-- ws:doit -->"
+CODE = re.compile(r"^[a-z]{1,5}$")
 
 
 def load_parser(tools):
@@ -88,6 +93,35 @@ def doit_section(md):
     return rest[:end.start()] if end else rest
 
 
+def check_codes(ws_parser, subject, root, errors, warnings):
+    """The validation codes an author chose (checkpoint_codes.yaml): words, short, one per step."""
+    checkpoints = [ex for doc in subject.documents for ex in doc.exercises if ex.validation == "checkpoint"]
+    if not checkpoints:
+        return
+    if not (root / "checkpoint_codes.yaml").exists():
+        sealed = (root / "checkpoint_codes.yaml.gpg").exists()
+        warnings.append("codes chiffrés seulement : déchiffre-les (decrypt.sh) pour les contrôler" if sealed
+                        else "pas de checkpoint_codes.yaml : la plateforme générera des codes hexadécimaux")
+        return
+    codes = {k: str(v).strip() for k, v in (ws_parser.load_checkpoint_codes(str(root)) or {}).items()}
+    seen = {}
+    for ex in checkpoints:
+        code = codes.get(ex.slug)
+        if not code:
+            errors.append(f"{ex.slug} : pas de code dans checkpoint_codes.yaml")
+            continue
+        word = code.lower()
+        if not CODE.match(word):
+            errors.append(f"{ex.slug} : le code « {code} » doit être un mot de 5 lettres au plus, sans accent ni chiffre")
+        seen.setdefault(word, []).append(ex.slug)
+        text = (ex.title or "") + " " + strip_hidden(ex.body_md or "")
+        if re.search(r"\b" + re.escape(word) + r"\w*", text, re.I):
+            warnings.append(f"{ex.slug} : le code « {code} » commence un mot de l'étape, un élève peut le deviner")
+    for word, slugs in seen.items():
+        if len(slugs) > 1:
+            errors.append(f"le code « {word} » sert à plusieurs étapes : {', '.join(slugs)}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("subject_dir")
@@ -128,6 +162,8 @@ def main():
                     errors.append(f"{ex.slug} : la section « À toi de jouer » n'a aucune case « - [ ] »")
                 if "<!-- ws:toolbox -->" not in md:
                     warnings.append(f"{ex.slug} : pas de boîte à outils")
+
+    check_codes(ws_parser, subject, Path(args.subject_dir), errors, warnings)
 
     entry = Path(args.subject_dir) / subject.manifest["project"]["entrypoint"]
     intro_words = len(words(strip_hidden(entry.read_text(encoding="utf-8"))))

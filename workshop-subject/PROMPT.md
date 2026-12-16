@@ -73,6 +73,8 @@ Propose a default for each one, so I can just answer "ok".
 7. **Instructor material:** notes, timings, solutions. These never go in student pages.
 8. **Duration of each step:** the minutes a fast student needs. The points come from it, 10 per
    minute. Default: from the source's timings, or your estimate, shown in the plan.
+9. **Validation codes:** do you choose them, or do I propose them? Default: I propose one word per
+   `checkpoint` step, following « Validation codes » in Phase 3, and you correct the list.
 
 ## Phase 2 — Extract, then show me a plan
 
@@ -379,6 +381,26 @@ size; GitHub opens the file. Any kind of file works; keep each one under 20 MB.
   `.gitignore` from `pacman-ghost-ai_subject`, and ask me for the passphrase. Never commit it.
 - Never commit a password, a token or a personal email.
 
+**Validation codes.** The instructor reads a step's code out loud and the student types it, so a
+code is a word, not `7c4f2a`. Every `checkpoint` step gets one in `checkpoint_codes.yaml`
+(convention §3.3b); without it, the platform generates a hexadecimal one.
+
+```yaml
+codes:
+  decor: ciel
+  gravite: chute
+  saut: envol
+```
+
+- **A French word, 5 letters at most, no accent, no digit**: easy to say, to hear and to type.
+  Case does not matter, the platform compares without it.
+- **Tied to what the step builds** (`envol` for the step where the character takes off), so it
+  sounds like a reward, and **different on every step**.
+- **Not the step's own keyword**: a student who reads « pommes » in the step will try `pomme`.
+  Prefer a neighbour of the idea (`boum` rather than `choc` for the step about collisions).
+- The file is never committed in clear: commit `checkpoint_codes.yaml.gpg`, encrypted with
+  `encrypt.sh` and a passphrase I give you, like the other answers.
+
 ### CI and README
 
 `.github/workflows/verify-content.yaml`:
@@ -455,8 +477,9 @@ python3 workshop-contributor-kit/workshop-subject/check_format.py <repo> --tools
 ```
 
 It must print « ok » and exit 0: no step over 50 visible words, no hint, a checklist in every step
-to do, a visual in every step (`--no-visual id1,id2` for paper or pair work, said in the report).
-Read its warnings too (a step to do with no toolbox).
+to do, a visual in every step (`--no-visual id1,id2` for paper or pair work, said in the report),
+and, when `checkpoint_codes.yaml` is there (decrypted), a valid code for every `checkpoint` step.
+Read its warnings too (a step to do with no toolbox, a code a student could guess).
 
 Then check by hand:
 
@@ -483,6 +506,7 @@ cannot, say so. Never deploy to a real instance.
    - what moved where in the rewrite (tutorial → toolbox, hint → toolbox or dropped, criteria →
      checklist), and every sentence you added;
    - the output of `check_format.py`;
+   - the validation codes, one per step;
    - the validation chosen for each step, and why;
    - modelling steps, and source hints or examples that gave too much;
    - missing screenshots (`[CAPTURE À FAIRE]`) and missing content;
