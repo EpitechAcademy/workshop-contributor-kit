@@ -227,7 +227,8 @@ La gravité change la **vitesse**, et la vitesse change la **position**.
 <!-- /ws:toolbox -->
 ```
 
-1. **One visual**: the expected result, or a diagram of the idea. Its alt text is the caption.
+1. **One visual**: the expected result, filmed in the app when it moves (see Images), or a
+   diagram of the idea. Its alt text is the caption.
 2. **One or two sentences** that name the concept of the step, in bold. No heading.
 3. **« À toi de jouer »**: `<!-- ws:doit -->`, then a checklist, one `- [ ]` line per thing to
    do or to see.
@@ -347,6 +348,13 @@ answers:
 - The alt text is the caption. Write a sentence, not a filename.
 - Each step that produces something visible needs a picture of the expected result, so the student
   can check alone.
+- **When the result moves and the app can be filmed, a filmed demo beats an explanation.** Film the
+  reference solution running in the app, in real time, 5 to 15 seconds, and put the video under
+  the step's still with `<!-- ws:anim {src: img/demo-x.webm} -->`: the still stays the fallback.
+  The platform plays it in a loop, muted, once it is on screen. Its caption counts in the 50 words:
+  2 to 5 words. The text then says less: the demo shows what to obtain. How to film it, with
+  Playwright and ffmpeg: the `workshop-capture` skill, `references/recipes.md`, « Cas 10 ». The
+  reference solution stays out of the repository. A step where nothing moves keeps its still.
 - Take them with the `workshop-capture` skill when it is installed (it is in this kit, under
   `skills/`): it drives the app headless, writes the image and inserts it in the Markdown with its
   caption, and never paints text on a picture. Where you have none and the skill is not there,

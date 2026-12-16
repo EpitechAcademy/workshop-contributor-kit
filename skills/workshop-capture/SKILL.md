@@ -197,6 +197,10 @@ captured, each at its own second.
 Any action step works there (`type`, `key`, `click`, `js`, `label`…), and a step scheduled past the
 end still runs, once the recording is over.
 
+**A filmed demo of the expected result**, in real time, played by a small bot and turned into a
+looping video under the step's still: no command for it on purpose, the apps change too fast.
+Follow the recipe, `references/recipes.md`, « Cas 10 ».
+
 ### Showing the keys — `keycast`
 
 When the workshop says "type this", the reader wants to see the keys. `keycast` shows each key

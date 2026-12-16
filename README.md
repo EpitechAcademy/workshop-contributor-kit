@@ -94,7 +94,10 @@ Utiliser ce kit pour créer de nouveaux sujets a fait apparaître trois besoins 
 
 Chaque étape a donc la même forme, et rien d'autre ne s'affiche tant que l'élève ne déplie rien :
 
-1. **Un visuel** : le résultat attendu, ou un schéma de l'idée.
+1. **Un visuel** : le résultat attendu, ou un schéma de l'idée. Quand le résultat bouge et que
+   l'application se filme, une **démo filmée** de la solution de référence, qui tourne en boucle,
+   remplace l'explication en texte (recette : `skills/workshop-capture/references/recipes.md`,
+   « Cas 10 », avec ffmpeg).
 2. **Une ou deux phrases** qui nomment la notion de l'étape, en gras.
 3. **« À toi de jouer »** : une liste à cocher, une case par chose à faire ou à voir. Chaque case
    décrit ce que l'élève voit à l'écran : « La balle tombe de plus en plus vite et sort par le
