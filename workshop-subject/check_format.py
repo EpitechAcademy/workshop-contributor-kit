@@ -10,6 +10,8 @@ Errors (exit 1):
   - a part opening (text between a part's title and its first step) shows more than --max words;
   - a step has a hint: the format has none, the toolbox replaces them;
   - a step to do has no `<!-- ws:doit -->` section, or no `- [ ]` line in it;
+  - a list of the do-it section mixes `- [ ]` lines and ordinary ones: the platform only turns a
+    list into boxes when every line of it is one, so the student would read `[ ]` as text;
   - a step has no visual (except the ids given with --no-visual: paper work, pair work, a stage);
   - with checkpoint_codes.yaml (decrypted): a code that is not a word of 1 to 5 letters a-z, a code
     used twice, or a `checkpoint` step with no code.
@@ -53,7 +55,7 @@ def load_parser(tools):
             sys.path.insert(0, str(Path(c).resolve()))
             import ws_parser  # noqa: E402
             return ws_parser
-    sys.exit("ws_parser.py introuvable : clone https://github.com/kevin-cazal/workshop-content-tools "
+    sys.exit("ws_parser.py introuvable : clone https://github.com/EpitechAcademy/workshop-content-tools "
              "et donne son chemin avec --tools ou WS_TOOLS")
 
 
@@ -126,6 +128,23 @@ def check_codes(ws_parser, subject, root, errors, warnings):
             errors.append(f"le code « {word} » sert à plusieurs étapes : {', '.join(slugs)}")
 
 
+def mixed_lists(section):
+    """How many lists of the section hold both `- [ ]` lines and ordinary ones.
+
+    The platform (checklist.py) turns a list into boxes only when all its lines are tasks. Only the
+    lines at the left margin are looked at: what is indented under a line belongs to that line.
+    """
+    count, tasks, plain = 0, 0, 0
+    for line in section.split("\n") + ["."]:
+        item = re.match(r"[-*+] (\[[ xX]\] )?", line)
+        if item:
+            tasks, plain = tasks + bool(item.group(1)), plain + (not item.group(1))
+        elif line.strip() and not line[0].isspace():  # a paragraph, a heading: the list is over
+            count += bool(tasks and plain)
+            tasks, plain = 0, 0
+    return count
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("subject_dir")
@@ -166,6 +185,9 @@ def main():
                     errors.append(f"{ex.slug} : pas de section « À toi de jouer » ({DOIT})")
                 elif not re.search(r"^\s*- \[ \]", section, re.M):
                     errors.append(f"{ex.slug} : la section « À toi de jouer » n'a aucune case « - [ ] »")
+                elif mixed_lists(section):
+                    errors.append(f"{ex.slug} : une liste mélange des cases « - [ ] » et des lignes ordinaires ; "
+                                  "la plateforme n'affiche des cases que si toutes les lignes en sont")
                 if "<!-- ws:toolbox -->" not in md:
                     warnings.append(f"{ex.slug} : pas de boîte à outils")
 
