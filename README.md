@@ -113,7 +113,7 @@ Et trois règles :
   tout est coché, montre ton jeu à l'encadrant. Il te donne le code de validation. »
 
 `workshop-subject/check_format.py` vérifie tout cela (il lui faut
-[workshop-content-tools](https://github.com/kevin-cazal/workshop-content-tools)) :
+[workshop-content-tools](https://github.com/EpitechAcademy/workshop-content-tools)) :
 
 ```sh
 python3 workshop-subject/check_format.py <sujet> --tools <workshop-content-tools>
