@@ -207,6 +207,84 @@ seconde). C'est la page qui fournit `advance` : pour un runtime emscripten ou to
 Pour du pixel art ou des aplats, ajouter `"dither": "none"` : le tramage par défaut, fait pour les
 dégradés d'une page web, mouchette une couleur unie en plusieurs teintes voisines.
 
+## Cas 10 — filmer la démo de référence d'une étape
+
+Quand le résultat d'une étape bouge (un personnage qui saute, une balle qui rebondit), quelques
+secondes de démo réelle disent mieux que des phrases ce qu'il faut obtenir. C'est une recette
+et pas une commande : les applications changent trop vite pour qu'un outil fige la façon de les
+filmer. Adaptez-la.
+
+**1. La solution de référence**, étape par étape, écrite hors du dépôt du sujet (un dossier de
+travail). Elle n'est jamais commitée : c'est le code que l'élève doit écrire.
+
+**2. Filmer en temps réel.** Pour un `<canvas>`, le plus net est d'enregistrer le canvas lui-même
+avec `MediaRecorder`, depuis Playwright, dans le cadre où tourne le programme :
+
+```js
+const frame = await (await page.waitForSelector("iframe.sketch")).contentFrame();
+const b64 = await frame.evaluate((ms) => new Promise((resolve) => {
+  const rec = new MediaRecorder(document.querySelector("canvas").captureStream(30),
+                                { mimeType: "video/webm;codecs=vp9", videoBitsPerSecond: 6e6 });
+  const chunks = [];
+  rec.ondataavailable = (e) => chunks.push(e.data);
+  rec.onstop = () => { const r = new FileReader();
+    r.onload = () => resolve(r.result.split(",")[1]); r.readAsDataURL(new Blob(chunks)); };
+  rec.start(100);
+  setTimeout(() => rec.stop(), ms);
+}), 8000);
+fs.writeFileSync("demo.raw.webm", Buffer.from(b64, "base64"));
+```
+
+Pour une application qui n'est pas un canvas, `browser.newContext({ recordVideo: { dir, size } })`
+filme toute la page ; recadrez ensuite avec ffmpeg (`-vf crop=w:h:x:y`).
+
+**3. Jouer à la place de l'élève.** Un petit robot, injecté dans le cadre, appuie sur les
+touches au bon moment. p5.js lit `keyCode` sur l'événement : un `KeyboardEvent` créé en
+JavaScript l'a à 0, il faut le définir.
+
+```js
+window.press = (key, code) => {
+  for (const type of ["keydown", "keyup"]) {
+    const ev = new KeyboardEvent(type, { key, bubbles: true });
+    Object.defineProperty(ev, "keyCode", { get: () => code });
+    Object.defineProperty(ev, "which", { get: () => code });
+    window.dispatchEvent(ev);
+  }
+};
+// par exemple : sauter quand le personnage passe sous le milieu du passage (variables du programme)
+setInterval(() => { if (joueurY > milieuPassage + 14 && vitesse > -1) press(" ", 32); }, 30);
+```
+
+Pour qu'aucune image ne manque au début, mettez `noLoop()` à la fin de `setup()` dans la copie
+filmée, lancez l'enregistrement, puis appelez `loop()`.
+
+**4. Réencoder avec ffmpeg.** `MediaRecorder` n'écrit ni durée ni index, ce qui casse la boucle et
+la barre de progression :
+
+```bash
+ffmpeg -i demo.raw.webm -r 30 -c:v libvpx-vp9 -b:v 0 -crf 33 -row-mt 1 -an img/demo-saut.webm
+# Le jeu s'arrête (noLoop) ? Le canvas n'envoie plus d'image : prolongez la dernière.
+ffmpeg -i img/demo-saut.webm -vf "tpad=stop_mode=clone:stop_duration=2" -c:v libvpx-vp9 -b:v 0 -crf 33 -an fin.webm
+```
+
+Visez 5 à 15 secondes et moins de 200 Ko.
+
+**5. Dans le sujet**, la vidéo se place sous l'image fixe de l'étape, qui reste l'image de secours
+(sur GitHub par exemple) :
+
+```markdown
+![Envol](img/etape3-saut.png)
+<!-- ws:anim {src: img/demo-saut.webm} -->
+```
+
+La légende (le texte de l'image) s'affiche sous le lecteur et compte dans les 50 mots de
+l'étape : 2 à 5 mots suffisent, la vidéo montre le reste. La plateforme lance la vidéo en boucle,
+sans son, quand elle arrive à l'écran ; un clic la met en pause.
+
+**6. Regardez chaque vidéo** avant de la livrer (une planche d'images suffit :
+`ffmpeg -i demo.webm -vf "fps=1,scale=320:-1,tile=6x1" -frames:v 1 planche.png`) : un robot mal
+réglé filme volontiers un personnage qui tombe en boucle.
+
 ---
 
 ## Rappels de qualité
