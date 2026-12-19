@@ -42,7 +42,11 @@ git clone --depth 1 -b ctfd-workshop-plugin https://github.com/Manta-Epitech-Aca
 - `ctfd-workshop-platform/docs/CONTRIBUER.md`: the short guide for authors, in French.
 - `ctfd-workshop-platform/docs/RUNTIME_PROTOCOL.md`: only if the workshop uses a web app beside the
   text (an editor, a game, a console).
-- Three subjects already ported, to copy the style from:
+- This kit's `README.md`, sections « Le ton d'un sujet » and « La forme d'une étape », and
+  `workshop-subject/check_format.py`: every step you write follows that form, and the script
+  checks it.
+- Three subjects already ported, to copy the markers from. They predate the step format (they
+  still have hints and long statements): copy their structure, not their layout:
   - `tortue_subject`: Python turtle, quizzes, hints, cover, toolbox, bonus steps.
   - `pacman-ghost-ai_subject`: Lua, two parts, quizzes, instructor codes encrypted with GPG.
   - `voxel-world_subject`: seven steps in one document, steps validated by the app itself, screenshots.
@@ -67,14 +71,24 @@ Propose a default for each one, so I can just answer "ok".
 6. **Answers:** where are the quiz answers and solutions? Is the repository public? Public means
    answers are encrypted.
 7. **Instructor material:** notes, timings, solutions. These never go in student pages.
+8. **Duration of each step:** the minutes a fast student needs. The points come from it, 10 per
+   minute. Default: from the source's timings, or your estimate, shown in the plan.
 
 ## Phase 2 — Extract, then show me a plan
 
-### Extract the source faithfully
+### Extract the source faithfully, then rewrite it into the step format
 
-Keep the workshop text **word for word**. Fix only conversion damage: broken lists, merged words,
-lost code blocks, page headers and footers. Do not rewrite, shorten, translate or "improve". Keep a
-list of every change you make, for the final report.
+First extract the workshop text **word for word**, into a working copy outside the repository
+(for example `source.md` next to it). Fix only conversion damage: broken lists, merged words, lost
+code blocks, page headers and footers. This copy is what you rewrite from, and what the report
+compares against.
+
+Then each step is **rewritten into the step format** (Phase 3, « The step format »): at most 50
+visible words, a checklist instead of a statement, a toolbox instead of hints and tutorials. The
+rewrite keeps the source's meaning, objectives, order, examples and language. It does not add
+exercises, does not translate, and never gives the code of a step the student must write. Keep a
+list of what moved where (tutorial → toolbox, hint → toolbox or dropped, criteria → checklist),
+for the final report.
 
 | Source | How |
 |---|---|
@@ -96,8 +110,8 @@ Sort what you extract into four piles:
 
 Show me a table mapping the source to the new structure:
 
-| Source section | Becomes | id | Validation | Points | Notes |
-|---|---|---|---|---|---|
+| Source section | Becomes | id | Validation | Points | Durée | Notes |
+|---|---|---|---|---|---|---|
 
 Then list the open problems. Examples: "step 4 gives the full solution in its hint", "no screenshot
 of the expected result in steps 2-5", "no conclusion".
@@ -177,6 +191,71 @@ documents:                       # reading order; the entrypoint first
   - partie-1.md
 ```
 
+### The step format
+
+Every step has the same four parts, in this order. Nothing else is visible until the student
+unfolds it.
+
+```markdown
+## La balle tombe
+<!-- ws: {type: exercise, id: gravite, points: 120} -->
+
+![La balle est tombée bien plus bas que sa position de départ.](img/gravite.png)
+
+La gravité change la **vitesse**, et la vitesse change la **position**.
+
+### À toi de jouer
+<!-- ws:doit -->
+
+- [ ] Crée `y` (100), `vitesse` (0) et la constante `GRAVITE` (0.4).
+- [ ] À chaque image, la gravité change `vitesse`, puis `vitesse` change `y`.
+- [ ] La balle tombe de plus en plus vite et sort par le bas.
+
+<!-- ws:toolbox -->
+### Boîte à outils
+
+> **`draw()`** : appelée 60 fois par seconde, une fois par image
+>
+> Une variable créée en haut du code, hors des fonctions, garde sa valeur d'une image à l'autre.
+
+> **`+=`** : ajoute une valeur à une variable
+> ```js
+> score += 2;   // pareil que score = score + 2;
+> ```
+<!-- /ws:toolbox -->
+```
+
+1. **One visual**: the expected result, or a diagram of the idea. Its alt text is the caption.
+2. **One or two sentences** that name the concept of the step, in bold. No heading.
+3. **« À toi de jouer »**: `<!-- ws:doit -->`, then a checklist, one `- [ ]` line per thing to
+   do or to see.
+   - Each line is a result the student can see on screen, or an action with its visible effect:
+     « La balle tombe de plus en plus vite et sort par le bas ».
+   - Every line is required: the platform says « Prêt à valider l'étape » when all are ticked.
+     A choice (« choisis deux défis parmi quatre ») is a plain list above the heading, and the
+     checklist says « Deux défis au moins marchent ».
+   - The checklist replaces « Ce que tu dois avoir pour valider cette étape ».
+   - A step validated by its quiz alone (a reading step, a review) has no checklist.
+4. **The toolbox**: everything the step needs to know, as tools (see Markers). The tutorials,
+   explanations, reminders and hints of the source go here.
+
+**No hints.** The format has none: what a hint taught becomes a tool, or a note under a tool
+(« Si la valeur ne change pas, affiche-la avec `console.log()` »). A hint that only gave the next move of
+the solution is dropped, and listed in the report.
+
+**Length.** At most **50 visible words** per step: the concept sentences, the checklist, and the
+captions of animations. Code, inline code, titles, the toolbox and still-image captions do not
+count. A part opening (text under a part's `#` title) is at most 50 words; the
+intro, at most 120. When a step is too long, the content moves to the toolbox; it is not cut.
+
+**The intro** says what the student builds, how to open the runtime, how long it takes, and ends
+with: « Coche chaque consigne au fur et à mesure : quand tout est coché, montre ton jeu à
+l'encadrant. Il te donne le code de validation. » (adapt « ton jeu » to the workshop).
+
+**Rendering.** Checklists become checkboxes with the platform's self-check lists (`checklist.py`
+in `ctfd-workshop-platform`, « Self-check lists » in its `DESIGN.md`). On a platform without them,
+`- [ ]` shows as text: still readable.
+
 ### Markers: exact syntax
 
 All markers are HTML comments, invisible on GitHub. Put each one **on its own line**.
@@ -198,42 +277,41 @@ All markers are HTML comments, invisible on GitHub. Put each one **on its own li
 **The "do it" section.** Put `<!-- ws:doit -->` on the line right after the heading where the work
 starts, for example "Mise en application" or "Défi". The platform paints it as the work panel.
 
-**Toolbox.** Reference material the step needs. The platform also gathers it on a separate
-"Boîte à outils" page:
+**Toolbox.** Everything the step needs to know. On the step, the platform shows one line, « Les
+outils de cette étape : … », and a button; it gathers every toolbox on a « Boîte à outils » page:
 
 ```markdown
 <!-- ws:toolbox -->
 ### Boîte à outils
 
-> 🧰 **La boucle `for`**
-> Explication courte, puis un exemple neutre, pas la solution de l'étape.
->
-> ```lua
-> for x = 0, 9 do
->   bloc(x, 0, 0, PIERRE)
-> end
+> **`for`** : répète des instructions
+> ```js
+> for (let i = 0; i < 10; i++) {
+>   line(i * 10, 0, i * 10, 40);   // 10 traits, espacés de 10 pixels
+> }
 > ```
+> Entre les accolades, tu peux mettre plusieurs instructions.
 
-> 🧰 **`afficher` « écrire dans la console »**
-> ...
+> **Le repère de p5** : le haut de l'écran est en y = 0
+>
+> `y` augmente vers le bas.
 <!-- /ws:toolbox -->
 ```
 
 - Each tool is one quoted block, separated from the next by a blank line.
-- A tool's first line needs backticks or a bold title, or it names nothing.
+- Its **first line** is its name, in bold, then « : » and what it does, in a few words. The names
+  shown on the step are what that line has in backticks, or its bold title when it has none.
+  Anything else in backticks on that line becomes a name too: put explanations, cases and units
+  on the next lines.
+- Then a short example, neutral: never the code of the step. Then a note when it helps, such as
+  a trap (« `a == b` vaut `false` pour deux tableaux différents ») or a check (« affiche-la avec
+  `console.log()` »).
+- A quoted block with neither backticks nor a bold title on its first line names nothing and the
+  linter warns: attach a note to the tool it belongs to.
 - `<!-- ws:glossary --> … <!-- /ws:glossary -->` works the same way for vocabulary tables.
 
-**Hints** must sit inside an exercise. Each marker is followed by a `<details>` block, with
-`cost: N` optional:
-
-```markdown
-<!-- ws: {type: hint} -->
-<details><summary>Indice 1</summary>
-
-Une piste, jamais la réponse.
-
-</details>
-```
+**Hints**: none (see « The step format »). The convention still parses `<!-- ws: {type: hint} -->`
+blocks, for subjects ported before this format; do not write new ones.
 
 **Quizzes.** One quiz is a quoted question, then options. Use `- A.` for one right answer, `* A.`
 for several, and `A.`/`a.` pairs for matching. `title` is at most 73 characters and must not reveal
@@ -323,25 +401,24 @@ Generate the README, never write it by hand:
 ## Phase 4 — Rules that never bend
 
 1. **Never give the student the correct code for a step they are meant to write.** Not in the text,
-   a hint, a toggle, an appendix, a screenshot, or a paid hint.
+   the checklist, a toolbox example, a toggle, an appendix or a screenshot.
    - The only exception is a modelling step I confirmed in Phase 1. Mark it with
      `<!-- étape de modelage : le code est donné volontairement -->` under its marker.
-   - If the source's hints give the answer, keep the hint, flag it in the report, and propose a
-     rewording. Do not silently rewrite it.
+   - If the source's hints or tutorials give the answer, do not move that code into the toolbox:
+     write a neutral example instead, and list it in the report.
 2. **Answers never in the Markdown.** Quiz answers, flags and solutions go in sidecar files,
    encrypted in a public repository. Solutions do not go in the repository at all, unless I say so.
-3. **Student text stays as written**, in its language.
-   - Text you add, such as the intro, the conclusion or a lead-in sentence, follows the source's tone.
+3. **Student text keeps its meaning and its language, in the step format.**
+   - Rewrite into the format (Phase 3), without adding exercises or changing objectives.
    - Use short, simple sentences, and the same « tu » or « vous » as the source.
-   - List every added sentence in the report.
-   - When you do write or rephrase a sentence, this is the register, taken from the maintainer's
-     own edits:
+   - List in the report what moved where, and every sentence you added.
+   - This is the register, taken from the maintainers' own edits:
      - Plain technical words over metaphors and jokes: « multiplication », not « fois » ;
        « le dernier bloc posé est gardé », not « c'est le dernier qui gagne ». No asides that try
        to be clever (« C'est pour les humains »). A sentence that makes a lycéen feel slow is a
        cost, never a flourish.
-     - The student is the subject of the sentence: « Ce que tu dois avoir pour valider cette
-       étape », not « Ce que l'encadrant vérifie ».
+     - The student is the subject of the sentence: « Ajoute un paragraphe », « La liste
+       s'affiche », not « L'encadrant vérifie que… ».
      - A check is something the student can see on screen: « Tout le sol est recouvert
        d'herbe », not « Les 16 384 colonnes ont un bloc à y = 0 ».
      - The adult in the room is « l'encadrant », never « l'animateur ».
@@ -371,12 +448,24 @@ python3 workshop-content-tools/generate_readme.py <repo>
 Also print the warnings: `python3 -c "import sys; sys.path.insert(0, 'workshop-content-tools');
 import ws_parser; print(ws_parser.lint_all('<repo>'))"`. Fix them, or explain why not.
 
+Then check the step format, with this kit's script:
+
+```sh
+python3 workshop-contributor-kit/workshop-subject/check_format.py <repo> --tools workshop-content-tools
+```
+
+It must print « ok » and exit 0: no step over 50 visible words, no hint, a checklist in every step
+to do, a visual in every step (`--no-visual id1,id2` for paper or pair work, said in the report).
+Read its warnings too (a step to do with no toolbox).
+
 Then check by hand:
 
 - [ ] The parser lists the parts and steps you planned, with nothing extra, by printing `parse_subject(...)`.
 - [ ] Each document's `#` title is a part, and no part holds a single step with the same title, unless planned.
-- [ ] Each exercise has a `ws:doit` section and states its objective, not the procedure.
-- [ ] No hint, toolbox example, image or bonus gives the code of a step the student must write.
+- [ ] Each exercise follows the step format: one visual, the concept, a checklist of visible
+      results under `ws:doit`, a toolbox.
+- [ ] No toolbox example, checklist line, image or bonus gives the code of a step the student must write.
+- [ ] Every tool's first line names only that tool (read « Les outils de cette étape » on the platform).
 - [ ] Every image exists, renders, and has a sentence as alt text.
 - [ ] No answer, solution, secret or plaintext answer file is tracked by git.
 - [ ] The intro says what the student builds and how to open the runtime. The closing text exists.
@@ -391,9 +480,11 @@ cannot, say so. Never deploy to a real instance.
    messages. Do not push, open a pull request or merge unless I ask.
 2. A report, in my language, with:
    - the mapping table from Phase 2, as built;
-   - every change to the source text, and every sentence you added;
+   - what moved where in the rewrite (tutorial → toolbox, hint → toolbox or dropped, criteria →
+     checklist), and every sentence you added;
+   - the output of `check_format.py`;
    - the validation chosen for each step, and why;
-   - modelling steps, and hints or examples that give too much;
+   - modelling steps, and source hints or examples that gave too much;
    - missing screenshots (`[CAPTURE À FAIRE]`) and missing content;
    - where answers and solutions are now;
    - the linter output;
