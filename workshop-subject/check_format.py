@@ -18,7 +18,9 @@ Errors (exit 1):
 Warnings:
   - a step to do has no toolbox;
   - a code that starts a word of its own step (a student reading the step would guess it);
-  - no checkpoint_codes.yaml (the platform will generate hexadecimal codes), or only its .gpg.
+  - no checkpoint_codes.yaml (the platform will generate hexadecimal codes), or only its .gpg;
+  - a step that looks like a feedback question (« Donne ton avis »…): feedback goes through the
+    platform or Jump, never through a step.
 
 A step validated by its quiz only (`validation: quiz` and no `ws:doit`) is a reading step: it needs
 no do-it section and no toolbox.
@@ -40,6 +42,8 @@ from pathlib import Path
 WORD = re.compile(r"[0-9A-Za-zÀ-ÿœŒ'’-]+")
 DOIT = "<!-- ws:doit -->"
 CODE = re.compile(r"^[a-z]{1,5}$")
+FEEDBACK = re.compile(r"\b(ton avis|votre avis|feedback|ressenti|satisfaction|note (l'|l’|cet )atelier|"
+                      r"qu['’]as-tu pensé|as-tu aimé|avez-vous aimé)", re.I)
 
 
 def load_parser(tools):
@@ -170,6 +174,8 @@ def main():
                 errors.append(f"{ex.slug} : {n} mots (max {args.max})")
             if not visual and ex.slug not in no_visual:
                 errors.append(f"{ex.slug} : pas de visuel (ou --no-visual {ex.slug} si c'est voulu)")
+            if FEEDBACK.search((ex.title or "") + " " + strip_hidden(strip_quizzes(md)) + " " + md):
+                warnings.append(f"{ex.slug} : ressemble à une demande d'avis ; le feedback passe par la plateforme ou Jump, pas par une étape")
             if ex.hints or "{type: hint}" in md:
                 errors.append(f"{ex.slug} : {len(ex.hints) or 'des'} indice(s) ; mets ce qu'ils apportent dans la boîte à outils")
             reading = ex.validation == "quiz" and DOIT not in md
